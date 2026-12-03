@@ -1,0 +1,6 @@
+{"model_stills":"gpt_image_2_6 (medium, 16:9, unlim)","model_clips":"seedance_2_5 (720p, start+end image)",
+"source":"Three.js render of aspen-with-site.glb (monoslope roofs, street, yard) used as geometry-locked anchors",
+"build_clips":"c01-c08 between consecutive keyframes K0-K7","fly_clips":["a3c2040e-4b45-4162-9b6c-2b2f48e980c9","ab2a283e-f8e0-46bb-9bed-679949a8540a"],
+"stills":{"coastal":"8ecdb33c-5bf4-4224-9c78-b562687f6999","farmhouse":"bba9ad44-2575-4a5f-b7bb-d56375bf86eb","midcentury":"a517f14b-3a90-4673-99a3-84f45f687290"},
+"opener":"laptop plate ae7d29e0-3ded-4a70-9194-cc51f8a391aa; real plan composited in code (matrix3d), never generated",
+"qa_notes":["C04 ~1s ghosting","C05 quick movement spike","equipment hidden from az180 start frame"]}

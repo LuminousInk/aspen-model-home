@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aspen — From blueprint to front door</title>
+<meta name="description" content="Watch the Aspen model home go up on a coastal bluff, then make it yours: style, palette, finishes and furniture.">
+<link rel="preload" href="fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div id="track" aria-hidden="true"></div>
+<main id="stage">
+  <canvas id="film" aria-label="Aspen home being built"></canvas>
+  <div id="grain"></div>
+  <section id="copy" aria-live="polite"><h1 id="copy-h"></h1><p id="copy-p"></p></section>
+  <header id="brand"><span>ASPEN</span><em>Model Home</em></header>
+  <div id="opener" aria-hidden="true"><div id="plate"><img id="lap" src="opener/laptop.webp" alt="" decoding="async" fetchpriority="high"><img id="plan" src="opener/plan.webp" alt="" decoding="async"></div><i id="edge"></i><button id="skip" type="button">Skip</button></div>
+  <aside id="config" aria-label="Configure your Aspen">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="ext" aria-selected="true">Exterior</button>
+      <button role="tab" data-tab="kit" aria-selected="false">Kitchen</button>
+      <button role="tab" data-tab="liv" aria-selected="false">Living</button>
+    </div>
+    <div class="opts" id="opts" role="radiogroup"></div>
+    <p class="sum" id="sum"></p>
+    <button class="copy" id="copyspec" type="button">Copy my spec</button>
+  </aside>
+  <nav id="styles" aria-label="Home style">
+    <button data-style="farmhouse">Farmhouse<span class="md"> Modern</span></button>
+    <button data-style="coastal" aria-current="true">Coastal<span class="md"> Modern</span></button>
+    <button data-style="midcentury">Mid-Century<span class="md"> Modern</span></button>
+  </nav>
+  <div id="cue" aria-hidden="true">Scroll to scrub<i></i></div>
+  <div id="hud">
+    <button id="play" aria-label="Pause">❚❚</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline">
+    <span id="clock">0:00</span>
+  </div>
+</main>
+<noscript><p style="padding:2rem;color:#fff">Enable JavaScript to watch the build film.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
