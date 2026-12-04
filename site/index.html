@@ -23,8 +23,10 @@
       <button role="tab" data-tab="liv" aria-selected="false">Living</button>
     </div>
     <div class="opts" id="opts" role="radiogroup"></div>
-    <p class="sum" id="sum"></p>
-    <button class="copy" id="copyspec" type="button">Copy my spec</button>
+    <button class="cmp" id="cmp" type="button" aria-pressed="false">Compare with original</button>
+    <input class="cmpx" id="cmpx" type="range" min="2" max="98" value="50" aria-label="Compare slider: yours on the left, original on the right" hidden>
+    <div class="sum" id="sum" aria-live="polite"></div>
+    <button class="copy" id="copyspec" type="button">Copy spec + link</button>
   </aside>
   <nav id="styles" aria-label="Home style">
     <button data-style="farmhouse">Farmhouse<span class="md"> Modern</span></button>

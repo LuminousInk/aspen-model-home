@@ -60,12 +60,25 @@ function render(t) {
   else if (t < SEG.hold[1]) {
     const k = (t - SEG.hold[0]) / (SEG.hold[1] - SEG.hold[0]), z = 1 + 0.025 * k;
     const cur = stills[keyOf()] || stills[`ext-${style}-warm`];
-    if (keyFrom && keyFade < 1 && stills[keyFrom]) { drawCover(stills[keyFrom], 1, z); drawCover(cur, keyFade, z); }
+    if (cmp.on && stills[cmp.base] && stills[keyOf()]) {       // before / after: yours left of the divider, the original right
+      drawCover(stills[cmp.base], 1, z); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cmp.x * W, H); ctx.clip(); drawCover(stills[keyOf()], 1, z); ctx.restore(); drawCmpUI();
+    }
+    else if (keyFrom && keyFade < 1 && stills[keyFrom]) { drawCover(stills[keyFrom], 1, z); drawCover(cur, keyFade, z); }
     else drawCover(cur, 1, z);
     if (t - SEG.hold[0] < 1 && lastB) { const a = 1 - (t - SEG.hold[0]); drawCover(lastB, a, 1, lastB.videoWidth, lastB.videoHeight); }   // build -> still crossfade
   } else { if (!playing) seek(vf, t - SEG.fly[0]); if (vf.readyState >= 2) drawCover(vf, 1, 1, vf.videoWidth, vf.videoHeight); }
 }
 let lastB = null;
+const cmp = { on: false, x: 0.5, base: '' };
+function drawCmpUI() {
+  const x = cmp.x * W, r = 20 * dpr;
+  ctx.save(); ctx.fillStyle = '#e08a3a'; ctx.fillRect(x - dpr, 0, 2 * dpr, H);
+  ctx.beginPath(); ctx.arc(x, H / 2, r, 0, 7); ctx.fillStyle = 'rgba(14,15,17,.72)'; ctx.fill(); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#e08a3a'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.font = `600 ${13 * dpr}px "Chakra Petch",sans-serif`; ctx.textAlign = 'center'; ctx.fillText('◂▸', x, H / 2);
+  ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 8 * dpr; ctx.font = `600 ${11 * dpr}px "Chakra Petch",sans-serif`;
+  const ly = H * 0.3; if (x > 90 * dpr) { ctx.textAlign = 'right'; ctx.fillText('YOURS', x - 14 * dpr, ly); } if (W - x > 110 * dpr) { ctx.textAlign = 'left'; ctx.fillText('ORIGINAL', x + 14 * dpr, ly); }
+  ctx.restore();
+}
 
 // ---- timeline state -------------------------------------------------------
 let tNow = 0, tTarget = 0, playing = false, userPaused = false, idleTimer = 0, autoTimer = 0, lastTs = 0, selfScroll = false;
@@ -132,17 +145,56 @@ stylesNav.addEventListener('click', (e) => {
 // ---- configurator ---------------------------------------------------------
 const cfgEl = $('#config'), optsEl = $('#opts'), sumEl = $('#sum');
 let configuring = false;
-function summary() { return `${NAMES[style]} · ${CFG.ext.find(o => o.id === pick.ext).name} exterior · ${CFG.kit.find(o => o.id === pick.kit).name} kitchen · ${CFG.liv.find(o => o.id === pick.liv).name} living`; }
-function renderCfg() {
-  cfgEl.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === pick.tab)));
-  optsEl.replaceChildren(...CFG[pick.tab].map(o => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(pick[pick.tab] === o.id)); b.dataset.id = o.id;
-    const i = document.createElement('i'); i.style.background = o.c; b.append(i, o.name); return b; }));
-  sumEl.textContent = summary();
+const baseKeyOf = () => pick.tab === 'ext' ? `ext-${style}-warm` : pick.tab === 'kit' ? 'kit-oak' : 'liv-soft';
+const nameOf = (t, id) => CFG[t].find(o => o.id === id).name;
+function summary() { return `${NAMES[style]} · ${nameOf('ext', pick.ext)} exterior · ${nameOf('kit', pick.kit)} kitchen · ${nameOf('liv', pick.liv)} living`; }
+const thumbKey = (t, id) => t === 'ext' ? `ext-${style}-${id}` : `${t}-${id}`;
+function paintThumb(cv, k) { // cover-crop the generated still into the option chip
+  const bm = stills[k]; if (!bm) return; const c = cv.getContext('2d'), s = Math.max(cv.width / bm.width, cv.height / bm.height);
+  c.drawImage(bm, (cv.width - bm.width * s) / 2, (cv.height - bm.height * s) / 2, bm.width * s, bm.height * s);
 }
+const hashOf = () => `#s=${style}&t=${pick.tab}&e=${pick.ext}&k=${pick.kit}&l=${pick.liv}`;
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)); if (![...q.keys()].length) return;
+  if (NAMES[q.get('s')]) style = q.get('s');
+  if (['ext', 'kit', 'liv'].includes(q.get('t'))) pick.tab = q.get('t');
+  for (const [p, key] of [['e', 'ext'], ['k', 'kit'], ['l', 'liv']]) if (CFG[key].some(o => o.id === q.get(p))) pick[key] = q.get(p);
+  stylesNav.querySelectorAll('button').forEach(x => x.setAttribute('aria-current', String(x.dataset.style === style)));
+}
+function renderCfg() {
+  cfgEl.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === pick.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  optsEl.replaceChildren(...CFG[pick.tab].map(o => {
+    const on = pick[pick.tab] === o.id, b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.dataset.id = o.id;
+    const k = thumbKey(pick.tab, o.id), cv = document.createElement('canvas'); cv.width = 104; cv.height = 64; cv.className = 'th'; cv.style.background = o.c;
+    paintThumb(cv, k); loadKey(k).then(() => paintThumb(cv, k));
+    const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = o.c; b.append(cv, o.name, sw); return b;
+  }));
+  const rows = [['Style', NAMES[style]], ['Exterior', nameOf('ext', pick.ext)], ['Kitchen', nameOf('kit', pick.kit)], ['Living', nameOf('liv', pick.liv)]];
+  sumEl.replaceChildren(...rows.flatMap(([a, v]) => { const l = document.createElement('b'), s = document.createElement('span'); l.textContent = a; s.textContent = v; return [l, s]; }));
+  cmp.base = baseKeyOf(); const same = keyOf() === cmp.base; cmpBtn.disabled = same; if (same && cmp.on) setCmp(false);
+  cmpLabel(same);
+  try { history.replaceState(null, '', hashOf()); } catch (_) {}
+}
+const cmpBtn = $('#cmp'), cmpX = $('#cmpx');
+const cmpLabel = (same = cmpBtn.disabled) => { cmpBtn.textContent = same ? 'Pick an option to compare' : cmp.on ? 'Hide comparison' : 'Compare with original'; };
+function setCmp(v) { cmp.on = v; cmpLabel(); cmpBtn.setAttribute('aria-pressed', String(v)); cmpX.hidden = !v; if (v) { configuring = true; if (!inHold()) { tTarget = SEG.hold[0] + 1; syncScroll(); } } }
+cmpBtn.addEventListener('click', () => setCmp(!cmp.on));
+cmpX.addEventListener('input', () => { cmp.x = cmpX.value / 100; });
+let dragging = false; const moveCmp = (e) => { cmp.x = Math.min(0.98, Math.max(0.02, e.clientX / innerWidth)); cmpX.value = Math.round(cmp.x * 100); };
+canvas.addEventListener('pointerdown', (e) => { if (!cmp.on || !inHold()) return; dragging = true; canvas.setPointerCapture(e.pointerId); moveCmp(e); });
+canvas.addEventListener('pointermove', (e) => { if (dragging) moveCmp(e); });
+for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, () => { dragging = false; });
+function roving(container, sel, e) { // arrow-key navigation for tabs and radios
+  const bs = [...container.querySelectorAll(sel)], i = bs.indexOf(document.activeElement); if (i < 0) return;
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault();
+  const n = bs[(i + d + bs.length) % bs.length]; n.click(); requestAnimationFrame(() => (container.querySelector(sel + '[aria-checked=true],' + sel + '[aria-selected=true]') || n).focus());
+}
+cfgEl.querySelector('.tabs').addEventListener('keydown', (e) => roving(e.currentTarget, 'button', e));
+optsEl.addEventListener('keydown', (e) => roving(optsEl, 'button', e));
 cfgEl.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const prev = keyOf(); pick.tab = b.dataset.tab; configuring = true; showKey(prev); });
 optsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const prev = keyOf(); pick[pick.tab] = b.dataset.id; configuring = true; showKey(prev); });
-$('#copyspec').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText('Aspen — ' + summary()); e.target.textContent = 'Copied'; } catch (_) { e.target.textContent = 'Copy failed'; } setTimeout(() => e.target.textContent = 'Copy my spec', 1600); });
-renderCfg();
+$('#copyspec').addEventListener('click', async (e) => { const el = e.currentTarget; try { await navigator.clipboard.writeText('Aspen — ' + summary() + '\n' + location.href); el.textContent = 'Copied'; } catch (_) { el.textContent = 'Copy failed'; } setTimeout(() => el.textContent = 'Copy spec + link', 1600); });
+readHash(); renderCfg();
 stylesNav.addEventListener('keydown', (e) => {
   const bs = [...stylesNav.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
   if (e.key === 'ArrowRight' && i < bs.length - 1) bs[i + 1].focus(); if (e.key === 'ArrowLeft' && i > 0) bs[i - 1].focus();
@@ -207,6 +259,7 @@ async function boot() {
     copyH.textContent = COPY[0][2]; copyP.textContent = COPY[0][3]; copyEl.classList.add('on'); requestAnimationFrame(loop); return;
   }
   requestAnimationFrame(loop);
-  opened.then(() => { cue.classList.add('on'); setTimeout(() => cue.classList.remove('on'), 5000); autoTimer = setTimeout(() => setPlaying(true), 3000); });
+  const shared = /[#&]s=/.test(location.hash);   // a shared link lands straight in the configurator
+  opened.then(() => { if (shared) { configuring = true; tTarget = tNow = SEG.hold[0] + 1; syncScroll(); return; } cue.classList.add('on'); setTimeout(() => cue.classList.remove('on'), 5000); autoTimer = setTimeout(() => setPlaying(true), 3000); });
 }
 boot();
