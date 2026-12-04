@@ -1,0 +1,32 @@
+ASPEN BUILD FILM - PASTE-READY (no zip needed)
+
+Rules: no deploy or public publishing; use only the attached frames; no secrets.
+Make 4 separate 8 s clips, one per message, in order. Use the two frames named for each segment as FIRST and LAST frame. One output per request. Do not regenerate unless a clip is unusable.
+Every clip: one continuous clockwise aerial orbit at constant speed, no cuts, steel construction only (no lumber), no heavy machinery or cranes, no solar panels, one monoslope roof, golden hour, photoreal drone footage.
+Negative: lumber, wood framing, crane, excavator, solar panels, text, watermark, cut, flicker, ghosting, blur, haze, morphing, fast motion, camera shake.
+Check each clip: constant orbit speed, ends on the last frame, no plants popping, no lumber/machinery, no ghosting.
+
+=== Segment 1 (lot -> helical piles) ===
+FIRST FRAME: 01_seg1_START_cleared-lot.jpg
+LAST FRAME: 02_seg1_END_seg2_START_helical-piles.jpg
+PROMPT:
+Slow steady aerial orbit around a cleared coastal bluff lot, camera at constant speed circling clockwise at a fixed radius and height. Steel helical piles are driven in by hand-guided crews and a few small hand tools, rows of galvanized piles rise from the bare earth in a grid until the frame matches the final image. Site container, yellow light stands and a street along the front of the lot stay in place. Golden hour sun, long warm shadows, coastal sage scrub and live oaks, ocean haze in the distance. Photoreal drone footage, natural grain. Avoid: lumber, machinery, cranes, solar panels, cuts, flicker, morphing vegetation.
+
+=== Segment 2 (piles -> steel frame and roof) ===
+FIRST FRAME: 02_seg1_END_seg2_START_helical-piles.jpg
+LAST FRAME: 03_seg2_END_seg3_START_steel-frame-roof.jpg
+PROMPT:
+Continue the same slow steady clockwise aerial orbit at the same constant speed. Galvanized steel wall studs and beams are lifted by hand into place and bolted, panel by panel, the frame and the single monoslope metal roof deck assemble until the frame matches the final image. Steel only, visible bracing. Terrain, trees, street, container and light stands do not change. Golden hour light. Photoreal drone footage. Avoid: lumber, machinery, cranes, solar panels, cuts, speed changes, flicker, vegetation popping in.
+
+=== Segment 3 (steel frame -> clad envelope) ===
+FIRST FRAME: 03_seg2_END_seg3_START_steel-frame-roof.jpg
+LAST FRAME: 04_seg3_END_seg4_START_envelope-clad.jpg
+PROMPT:
+Same slow steady clockwise aerial orbit at the same constant speed. White metal cladding panels and the roof membrane are installed section by section over the steel frame, garage doors face the street, balcony and large glazing face the ocean. Parts visibly arrive and snap into place; nothing fades in. Terrain and vegetation stay identical. Golden hour. Photoreal drone footage. Avoid: lumber, machinery, cranes, solar panels, cuts, speed changes, ghosting, haze.
+
+=== Segment 4 (envelope -> finished) ===
+FIRST FRAME: 04_seg3_END_seg4_START_envelope-clad.jpg
+LAST FRAME: 05_seg4_END_finished-coastal.jpg
+PROMPT:
+Same slow steady clockwise aerial orbit, constant speed, ending on the final image. Exterior finishes, cladding, windows, deck rail, landscaping and driveway are completed in place, site equipment clears away. Warm golden hour light on the finished house, ocean behind, 60 ft front yard in view. Photoreal drone footage. Avoid: lumber, machinery, cranes, solar panels, cuts, speed changes, flicker, blur, haze.
+

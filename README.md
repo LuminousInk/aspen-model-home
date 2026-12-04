@@ -8,6 +8,7 @@ Private repo. Everything another Claude instance needs to build the Aspen 3D bui
 |---|---|
 | `MASTER-PROMPT.md` | Master prompt: deterministic 3D build render, then Higgsfield restyle |
 | `handoff/` | HANDOFF-COWORK, PROMPT-BIBLE, EXPORT-REPORT |
+| `handoff/google-flow/` | Google Flow / Veo handoff: 4 chained 8 s clips (about 40 credits), prompts, keyframes, QA checklist, paste-ready text |
 | `models/` | `aspen-house-furnished.glb` (~40 MB), `aspen-with-site.glb` (~66 MB) |
 | `references/` | The owner's 3 equipment reference screenshots |
 | `site/` | Current static site (vanilla JS, `video/`, `frames/`, `opener/`). Serve with `python3 -m http.server` |
