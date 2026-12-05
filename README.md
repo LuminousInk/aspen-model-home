@@ -14,6 +14,8 @@ Private repo. Everything another Claude instance needs to build the Aspen 3D bui
 | `site/` | Current static site (vanilla JS, `video/`, `frames/`, `opener/`). Serve with `python3 -m http.server` |
 | `scripts/` | Old Three.js headless render pipeline (Playwright + SwiftShader), helpers |
 
+**New:** see [HANDOFF-T3CODE.md](HANDOFF-T3CODE.md) to pull all 3D files and renders.
+
 ## Owner rules (binding)
 No credits spend. No deploy or public publishing until the owner says "deploy". Nothing from the private LA Rebuild project, `private-assets` or `docs-private` in any prompt, upload or file. No secrets in files.
 
