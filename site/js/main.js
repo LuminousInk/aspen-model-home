@@ -49,6 +49,7 @@ function nearest(arr, i) { for (let d = 0; d < arr.length; d++) { const a = arr[
 
 const vb = document.createElement('video'), vf = document.createElement('video');
 for (const [v, src] of [[vb, 'video/build.mp4'], [vf, 'video/fly.mp4']]) { v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = src; }
+const shared = /[#&]s=/.test(location.hash);   // a shared link lands straight in the configurator (read before the configurator rewrites the hash)
 const SEG = { build: [0, 26], hold: [26, 40], fly: [40, 54] };
 function seek(v, local) { // keep the decoded frame close to the timeline without flooding the decoder
   local = Math.max(0, Math.min(v.duration ? v.duration - 0.04 : local, local));
@@ -173,7 +174,7 @@ function renderCfg() {
   sumEl.replaceChildren(...rows.flatMap(([a, v]) => { const l = document.createElement('b'), s = document.createElement('span'); l.textContent = a; s.textContent = v; return [l, s]; }));
   cmp.base = baseKeyOf(); const same = keyOf() === cmp.base; cmpBtn.disabled = same; if (same && cmp.on) setCmp(false);
   cmpLabel(same);
-  try { history.replaceState(null, '', hashOf()); } catch (_) {}
+  if (configuring || shared) try { history.replaceState(null, '', hashOf()); } catch (_) {}
 }
 const cmpBtn = $('#cmp'), cmpX = $('#cmpx');
 const cmpLabel = (same = cmpBtn.disabled) => { cmpBtn.textContent = same ? 'Pick an option to compare' : cmp.on ? 'Hide comparison' : 'Compare with original'; };
@@ -259,7 +260,6 @@ async function boot() {
     copyH.textContent = COPY[0][2]; copyP.textContent = COPY[0][3]; copyEl.classList.add('on'); requestAnimationFrame(loop); return;
   }
   requestAnimationFrame(loop);
-  const shared = /[#&]s=/.test(location.hash);   // a shared link lands straight in the configurator
   opened.then(() => { if (shared) { configuring = true; tTarget = tNow = SEG.hold[0] + 1; syncScroll(); return; } cue.classList.add('on'); setTimeout(() => cue.classList.remove('on'), 5000); autoTimer = setTimeout(() => setPlaying(true), 3000); });
 }
 boot();
